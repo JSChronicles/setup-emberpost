@@ -169,6 +169,9 @@ a pull request for the README and compatibility record. When the
 Python version and updates the example above. Users can still let uv select
 a compatible Python.
 
+The dispatch includes the source repository automatically. The pull request
+uses it to link to the release. Manual runs need no source input.
+
 Maintainers can set
 `DOWNSTREAM_UPDATE_MODE` under **Settings → Secrets and variables → Actions →
 Variables** in this repository.

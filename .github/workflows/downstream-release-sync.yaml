@@ -43,6 +43,7 @@ jobs:
           PYTHON_VERSION:
             ${{ github.event.client_payload.python_version ||
             inputs.python_version }}
+          SOURCE_REPOSITORY: ${{ github.event.client_payload.source }}
           DISPATCH_SHA: ${{ github.event.client_payload.release_sha }}
           DISPATCH_TAG: ${{ github.event.client_payload.tag }}
           DISPATCH_VERSION: ${{ github.event.client_payload.version }}
@@ -52,6 +53,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          if [[ -n "$SOURCE_REPOSITORY" ]]; then
+            if ! [[ "$SOURCE_REPOSITORY" =~ ^[A-Za-z0-9-]+/[A-Za-z0-9_.-]+$ ]] ||
+              [[ "$SOURCE_REPOSITORY" == */. || "$SOURCE_REPOSITORY" == */.. ]]; then
+              echo "::error::Invalid source repository"
+              exit 1
+            fi
+            echo "Release source is $SOURCE_REPOSITORY"
+          fi
+          echo "source=$SOURCE_REPOSITORY" >> "$GITHUB_OUTPUT"
           sha="${DISPATCH_SHA:-$INPUT_SHA}"
           tag="${DISPATCH_TAG:-$INPUT_TAG}"
           version="${DISPATCH_VERSION:-$INPUT_VERSION}"
@@ -138,6 +148,7 @@ jobs:
 
       - name: Create or update pull request
         env:
+          SOURCE_REPOSITORY: ${{ steps.release.outputs.source }}
           EMBERPOST_SHA: ${{ steps.release.outputs.sha }}
           EMBERPOST_TAG: ${{ steps.release.outputs.tag }}
           EMBERPOST_VERSION: ${{ steps.release.outputs.version }}

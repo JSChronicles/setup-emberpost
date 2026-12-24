@@ -8,7 +8,10 @@ esac
 
 branch=automation/update-emberpost
 title="fix(deps): update default Emberpost to ${EMBERPOST_VERSION}"
-body="Tested [Emberpost ${EMBERPOST_TAG}](https://github.com/JSChronicles/emberpost/releases/tag/${EMBERPOST_TAG}) at ${EMBERPOST_SHA}."
+body="Tested ${EMBERPOST_TAG} at ${EMBERPOST_SHA}."
+if [[ -n "${SOURCE_REPOSITORY:-}" ]]; then
+  body="Tested [${SOURCE_REPOSITORY} ${EMBERPOST_TAG}](${GITHUB_SERVER_URL}/${SOURCE_REPOSITORY}/releases/tag/${EMBERPOST_TAG}) at ${EMBERPOST_SHA}."
+fi
 bot="${APP_SLUG}[bot]"
 git add -- README.md .github/emberpost-compatibility.json
 if git diff --cached --quiet; then
