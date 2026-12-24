@@ -28,6 +28,7 @@ concurrency:
 
 jobs:
   update:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Read release metadata
@@ -123,26 +124,6 @@ jobs:
           EMBERPOST_TAG: ${{ steps.release.outputs.tag }}
           EMBERPOST_VERSION: ${{ steps.release.outputs.version }}
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          branch="automation/update-emberpost"
-          git config user.name "${{ steps.app-token.outputs.app-slug }}[bot]"
-          git config user.email "${{ steps.app-token.outputs.app-slug }}[bot]@users.noreply.github.com"
-          git checkout -B "$branch"
-          git add README.md .github/emberpost-compatibility.json
-          if git diff --cached --quiet; then
-            echo "setup-emberpost already records compatibility with Emberpost ${EMBERPOST_VERSION}."
-            exit 0
-          fi
-          git commit -m "fix(deps): update default Emberpost to ${EMBERPOST_VERSION}"
-          git push --force origin "HEAD:refs/heads/${branch}"
-          body="Records compatibility with Emberpost ${EMBERPOST_TAG} (${EMBERPOST_SHA}) and runs the exact-version action smoke test."
-          number=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')
-          if [[ -n "$number" ]]; then
-            gh pr edit "$number" --title "fix(deps): update default Emberpost to ${EMBERPOST_VERSION}" --body "$body"
-          else
-            url=$(gh pr create --base main --head "$branch" --title "fix(deps): update default Emberpost to ${EMBERPOST_VERSION}" --body "$body" --label dependencies)
-            number=${url##*/}
-          fi
-          gh pr merge "$number" --auto --merge --delete-branch
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+          UPDATE_MODE: ${{ vars.EMBERPOST_UPDATE_MODE || 'pull-request' }}
+        run: bash scripts/emberpost-pr.sh

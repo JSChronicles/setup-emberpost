@@ -160,6 +160,20 @@ is available on GitHub.com but not on GitHub Enterprise Server.
 For hardened workflows, pin this action and all other actions to full commit
 SHAs instead of floating major tags.
 
+## Emberpost update pull requests
+
+The Update Emberpost workflow tests the released version and opens or refreshes
+a pull request for the README and compatibility record. Maintainers can set
+`EMBERPOST_UPDATE_MODE` under **Settings → Secrets and variables → Actions →
+Variables** in this repository.
+
+- `pull-request` (default) leaves the PR open for review.
+- `auto-merge` uses the downstream GitHub App to merge the generated commit
+  immediately after the workflow's smoke test. The App needs permission to
+  bypass the review rule. This mode does not wait for separate PR checks.
+
+Both modes keep a PR history. The release workflow runs on merge.
+
 ## Release versioning
 
 Setup Emberpost is currently pre-1.0. Every change pushed to `main` is tested
