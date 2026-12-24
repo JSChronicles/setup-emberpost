@@ -60,7 +60,7 @@ Choose an exact version for reproducible workflow runs:
 ```yaml
 - uses: JSChronicles/setup-emberpost@v0
   with:
-    emberpost-version: '0.4.0'
+    emberpost-version: '0.4.1'
 ```
 
 Set `emberpost-version: latest` explicitly to document the default behavior.
@@ -75,7 +75,7 @@ runners:
 ```yaml
 - uses: JSChronicles/setup-emberpost@v0
   with:
-    emberpost-version: '0.4.0'
+    emberpost-version: '0.4.1'
     python-version: '3.14'
 ```
 
@@ -111,7 +111,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: JSChronicles/setup-emberpost@v0
         with:
-          emberpost-version: '0.4.0'
+          emberpost-version: '0.4.1'
       - name: Run Emberpost
         env:
           PAGERDUTY_API_KEY_EXAMPLE_PAGERDUTY_COM: ${{ secrets.PAGERDUTY_API_KEY_EXAMPLE_PAGERDUTY_COM }}
