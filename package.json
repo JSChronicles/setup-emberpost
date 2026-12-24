@@ -34,8 +34,9 @@
     "package": "npm run build",
     "package:watch": "npm run build -- --watch",
     "test": "NODE_OPTIONS=--experimental-vm-modules NODE_NO_WARNINGS=1 jest",
-    "typecheck": "tsc --noEmit",
-    "all": "npm run format:write && npm run lint && npm run typecheck && npm run test && npm run build"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p scripts",
+    "all": "npm run format:write && npm run lint && npm run typecheck && npm run test && npm run build",
+    "release": "node scripts/release.ts"
   },
   "license": "(MIT OR Apache-2.0)",
   "dependencies": {
@@ -49,12 +50,13 @@
     "@rollup/plugin-commonjs": "^29.0.3",
     "@rollup/plugin-node-resolve": "^16.0.3",
     "@rollup/plugin-typescript": "^12.3.1",
-    "@semantic-release/commit-analyzer": "14.0.0-beta.4",
-    "@semantic-release/github": "12.0.10",
-    "@semantic-release/npm": "14.0.0-beta.2",
-    "@semantic-release/release-notes-generator": "15.0.0-beta.3",
+    "@semantic-release/commit-analyzer": "14.0.0",
+    "@semantic-release/core": "1.0.0",
+    "@semantic-release/github": "13.0.2",
+    "@semantic-release/release-notes-generator": "15.0.1",
     "@types/jest": "^30.0.0",
     "@types/node": "^26.6.6",
+    "@types/signale": "1.4.7",
     "@typescript-eslint/eslint-plugin": "^8.73.0",
     "@typescript/native": "npm:typescript@^7.0.2",
     "conventional-changelog-conventionalcommits": "10.4.1",
@@ -65,7 +67,6 @@
     "jest": "^30.5.2",
     "prettier": "^3.10.1",
     "rollup": "^4.68.5",
-    "semantic-release": "26.0.1",
     "ts-jest": "^29.4.15",
     "ts-jest-resolver": "^2.0.1",
     "tslib": "^2.9.1",
@@ -73,5 +74,12 @@
   },
   "optionalDependencies": {
     "@rollup/rollup-linux-x64-gnu": "*"
+  },
+  "overrides": {
+    "glob@13": "^14.0.6",
+    "test-exclude": {
+      "glob": "^14.0.6",
+      "minimatch": "^11.0.10"
+    }
   }
 }

@@ -65,7 +65,7 @@ jobs:
             tag="v$version"
             gh release create "$tag" --target "$GITHUB_SHA" --generate-notes --latest
           else
-            npm exec -- semantic-release
+            npm run release
           fi
 
           git fetch --force --tags origin
