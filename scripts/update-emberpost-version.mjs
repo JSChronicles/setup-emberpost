@@ -1,10 +1,16 @@
 import { readFile, writeFile } from 'node:fs/promises'
 
-const [version] = process.argv.slice(2)
+const [version, pythonVersion] = process.argv.slice(2)
 const exactVersion = /^\d+\.\d+\.\d+$/
 
 if (!version || !exactVersion.test(version)) {
-  throw new Error('usage: node scripts/update-emberpost-version.mjs <x.y.z>')
+  throw new Error(
+    'usage: node scripts/update-emberpost-version.mjs <x.y.z> [python-major.minor]'
+  )
+}
+
+if (pythonVersion && !/^\d+\.\d+$/.test(pythonVersion)) {
+  throw new Error('Expected a Python major.minor version')
 }
 
 const compatibilityPath = '.github/emberpost-compatibility.json'
@@ -18,6 +24,7 @@ if (!exactVersion.test(previousVersion || '')) {
 }
 
 compatibility.emberpost_version = version
+if (pythonVersion) compatibility.python_version = pythonVersion
 await writeFile(
   compatibilityPath,
   `${JSON.stringify(compatibility, null, 2)}\n`,
@@ -26,10 +33,24 @@ await writeFile(
 
 const readmePath = 'README.md'
 const readme = await readFile(readmePath, 'utf8')
-if (!readme.includes(previousVersion)) {
+const pin = /^(\s*emberpost-version: ')(\d+\.\d+\.\d+)'/gm
+if (![...readme.matchAll(pin)].some((match) => match[2] === previousVersion)) {
   throw new Error(`${readmePath} does not contain Emberpost ${previousVersion}`)
 }
-await writeFile(readmePath, readme.replaceAll(previousVersion, version))
+let updated = readme.replace(pin, (line, prefix, current) =>
+  current === previousVersion ? prefix + version + "'" : line
+)
+if (pythonVersion) {
+  const example = /^([ \t]*python-version: ')\d+\.\d+'/gm
+  if (![...updated.matchAll(example)].length) {
+    throw new Error('Missing Python version example in README.md')
+  }
+  updated = updated.replace(
+    example,
+    (_, prefix) => prefix + pythonVersion + "'"
+  )
+}
+await writeFile(readmePath, updated)
 
 console.log(
   `Updated the tested Emberpost version from ${previousVersion} to ${version}`

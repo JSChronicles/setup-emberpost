@@ -3,7 +3,7 @@ set -euo pipefail
 
 case "$UPDATE_MODE" in
   pull-request|auto-merge) ;;
-  *) echo "::error::EMBERPOST_UPDATE_MODE must be pull-request or auto-merge"; exit 1 ;;
+  *) echo "::error::DOWNSTREAM_UPDATE_MODE must be pull-request or auto-merge"; exit 1 ;;
 esac
 
 branch=automation/update-emberpost

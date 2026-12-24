@@ -1,4 +1,4 @@
-name: Update Emberpost
+name: Downstream Release Sync
 
 on:
   repository_dispatch:
@@ -19,21 +19,30 @@ on:
         required: true
         type: string
 
+      python_version:
+        description: Optional Python major.minor from the Emberpost release
+        required: false
+        type: string
+
 permissions:
   contents: read
 
 concurrency:
-  group: update-emberpost
+  group: downstream-release-sync
   cancel-in-progress: false
 
 jobs:
   update:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Read release metadata
         id: release
         env:
+          PYTHON_VERSION:
+            ${{ github.event.client_payload.python_version ||
+            inputs.python_version }}
           DISPATCH_SHA: ${{ github.event.client_payload.release_sha }}
           DISPATCH_TAG: ${{ github.event.client_payload.tag }}
           DISPATCH_VERSION: ${{ github.event.client_payload.version }}
@@ -58,6 +67,11 @@ jobs:
             echo "::error::Emberpost release SHA is not a full commit SHA"
             exit 1
           fi
+          if [[ -n "$PYTHON_VERSION" && ! "$PYTHON_VERSION" =~ ^[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Expected a Python major.minor version"
+            exit 1
+          fi
+          echo "python_version=$PYTHON_VERSION" >> "$GITHUB_OUTPUT"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
@@ -91,7 +105,10 @@ jobs:
       - name: Update version references
         env:
           EMBERPOST_VERSION: ${{ steps.release.outputs.version }}
-        run: node scripts/update-emberpost-version.mjs "$EMBERPOST_VERSION"
+          PYTHON_VERSION: ${{ steps.release.outputs.python_version }}
+        run:
+          node scripts/update-emberpost-version.mjs "$EMBERPOST_VERSION"
+          "$PYTHON_VERSION"
 
       - name: Validate source and bundle
         run: |
@@ -107,6 +124,7 @@ jobs:
         uses: $/
         with:
           emberpost-version: ${{ steps.release.outputs.version }}
+          python-version: ${{ steps.release.outputs.python_version }}
 
       - name: Verify installed version
         env:
@@ -125,5 +143,5 @@ jobs:
           EMBERPOST_VERSION: ${{ steps.release.outputs.version }}
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
-          UPDATE_MODE: ${{ vars.EMBERPOST_UPDATE_MODE || 'pull-request' }}
+          UPDATE_MODE: ${{ vars.DOWNSTREAM_UPDATE_MODE || 'pull-request' }}
         run: bash scripts/emberpost-pr.sh

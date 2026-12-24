@@ -162,9 +162,15 @@ SHAs instead of floating major tags.
 
 ## Emberpost update pull requests
 
-The Update Emberpost workflow tests the released version and opens or refreshes
-a pull request for the README and compatibility record. Maintainers can set
-`EMBERPOST_UPDATE_MODE` under **Settings → Secrets and variables → Actions →
+The [Downstream Release Sync](.github/workflows/downstream-release-sync.yaml)
+workflow tests the released version and opens or refreshes
+a pull request for the README and compatibility record. When the
+`emberpost_released` event includes `python_version`, the workflow tests that
+Python version and updates the example above. Users can still let uv select
+a compatible Python.
+
+Maintainers can set
+`DOWNSTREAM_UPDATE_MODE` under **Settings → Secrets and variables → Actions →
 Variables** in this repository.
 
 - `pull-request` (default) leaves the PR open for review.

@@ -1,3 +1,4 @@
 {
-  "emberpost_version": "0.4.1"
+  "emberpost_version": "0.4.1",
+  "python_version": "3.14"
 }
