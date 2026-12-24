@@ -32,7 +32,8 @@ jobs:
       - name: Approve patch and minor updates and request squash auto-merge
         if: >-
           steps.metadata.outputs.dependency-names != '' &&
-          (steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
+          (steps.metadata.outputs.update-type == 'version-update:semver-patch'
+          ||
            steps.metadata.outputs.update-type == 'version-update:semver-minor')
         env:
           GH_TOKEN: ${{ github.token }}
